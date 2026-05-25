@@ -1,0 +1,90 @@
+C= 1;
+gL  = 5;
+gCa = 15;
+gK  = 20;
+EL  = -50;
+ECa = 100;
+EK  = -80;
+V1 = 0; V2 = 15;
+V3 = 0; V4 = 15;
+PhiN = 0.002;
+Iext = 50;
+V = linspace(-60, 50, 1000);
+Minf = 0.5*(1 + tanh((V - V1)./V2));
+Ninf = 0.5*(1 + tanh((V - V3)./V4));
+NV = (-gL*(V-EL) - gCa.*Minf.*(V-ECa) + Iext) ./ (gK*(V - EK));
+NN = Ninf;
+
+figure; 
+subplot(2,3,1)
+hold on;
+plot(V, NV);
+plot(V, NN);
+xlabel('V (mV)');
+ylabel('N');
+legend('V-nullcline','N-nullcline');
+
+
+function dXdt = morris_lecar(t, X, Iext)
+    V = X(1);
+    N = X(2);
+    C   = 1;
+    gL  = 5;
+    gCa = 15;
+    gK  = 20;
+    EL  = -50;
+    ECa = 100;
+    EK  = -80;
+
+    V1 = 0;
+    V2 = 15;
+    V3 = 0;
+    V4= 15;
+    PhiN = 0.002
+    Minf = 0.5 * (1 + tanh((V - V1) / V2));
+    Ninf = 0.5 * (1 + tanh((V - V3) / V4));
+    lambdaN = PhiN * cosh((V - V3) / (2 * V4));
+    dVdt = (1/C) * (-gL * (V - EL)-gCa * Minf * (V - ECa)-gK * N * (V - EK)+ Iext );
+    dNdt = lambdaN * (-N + Ninf);
+    dXdt = [dVdt; dNdt];
+end
+
+tspan = 0:1:4000
+V0 = -50;
+N0 = 0
+X0 = [V0; N0];
+[t, X] = ode45(@(t,X) morris_lecar(t, X, 50), tspan, X0);
+V = X(:,1);
+N = X(:,2);
+
+subplot(2,3,2);
+plot(t, V);
+xlabel('Time (ms)');
+ylabel('V (mV)');
+title('V-t');
+
+subplot(2,3,3);
+plot(t, N);
+xlabel('Time (ms)');
+ylabel('N');
+title('N-t');
+
+tspan_ = 0:1:4000
+V0_ = -50;
+N0_ = 0
+X0_ = [V0; N0];
+[t, X_] = ode45(@(t,X) morris_lecar(t, X, 120), tspan_, X0_);
+V_ = X_(:,1);
+N_ = X_(:,2);
+
+subplot(2,3,4);
+plot(t, V);
+xlabel('Time (ms)');
+ylabel('V (mV)');
+title('V-t(I=120)');
+
+subplot(2,3,5);
+plot(t, N);
+xlabel('Time (ms)');
+ylabel('N');
+title('N-t(I=120)');
