@@ -1,0 +1,238 @@
+NE = 25;
+NI = 0
+WE= 0.000000000001
+WI= -0.000000000001
+t= 1:80
+tau = 2
+decay = exp(-t / tau)
+kernel = decay/(0.001*sum(decay))
+
+E_firing = zeros(1, 1000);
+for i = 1:NE
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            E_firing(spike) = E_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+E_input = conv(E_firing* WE, kernel, 'same')
+
+I_firing = zeros(1, 1000);
+for j = 1:NI
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            I_firing(spike) = I_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+I_input = conv(I_firing* WI, kernel, 'same')
+input = E_input + I_input
+time = 0:1:1000
+plot(time(1:1000), input(1:1000))
+xlabel('time (ms)');
+ylabel('current input (A)');
+title('LIF')
+
+
+C =  0.000000001;
+GL = 0.0000001;
+EL = -0.065;
+VR = -0.065;
+VT = -0.050;
+time = 0:1:1000;
+V = zeros(size(time));
+V(1) = VR;
+input = zeros(1, 1000);
+tau = 5;
+NE = 25;
+NI = 0
+WE= 0.000000000001
+WI= -0.000000000001
+t= 1:80
+decay = exp(-t / tau)
+kernel = decay/(0.001*sum(decay))
+
+E_firing = zeros(1, 1000);
+for i = 1:NE
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            E_firing(spike) = E_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+E_input = conv(E_firing* WE, kernel, 'same')
+
+I_firing = zeros(1, 1000);
+for j = 1:NI
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            I_firing(spike) = I_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+I_input = conv(I_firing* WI, kernel, 'same')
+input = E_input + I_input
+
+
+
+firing_rate =0
+for t = 1:1000
+    dV = 0.001/C * (-GL * (V(t) - EL) + input(t));
+    V(t+1) = V(t) + dV;
+    if V(t+1) >= VT
+        V(t) = 0.030
+        V(t+1) = VR;
+        firing_rate = firing_rate +1
+    end
+end
+
+
+
+figure;
+plot(time(1:1000), V(1:1000));
+xlabel('time (ms)');
+ylabel('Vm (V)');
+title('LIF')
+
+C =  0.000000001;
+GL = 0.0000001;
+EL = -0.065;
+VR = -0.065;
+VT = -0.050;
+time = 0:1:1000;
+V = zeros(size(time));
+V(1) = VR;
+input = zeros(1, 1000);
+tau = 5;
+NE = 25;
+NI = 0
+WE= 0.000000000001
+WI= -0.000000000001
+t= 1:80
+decay = exp(-t / tau)
+kernel = decay/(0.001*sum(decay))
+
+E_firing = zeros(1, 1000);
+for i = 1:NE
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            E_firing(spike) = E_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+E_input = conv(E_firing* WE, kernel, 'same')
+
+I_firing = zeros(1, 1000);
+for j = 1:NI
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            I_firing(spike) = I_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+I_input = conv(I_firing* WI, kernel, 'same')
+input = E_input + I_input
+
+
+spike_count = zeros(1,1000)
+for t = 1:1000
+    dV = 0.001/C * (-GL * (V(t) - EL) + input(t));
+    V(t+1) = V(t) + dV;
+    if V(t+1) >= VT
+        V(t) = 0.030
+        V(t+1) = VR;
+        spike_count(t)=1
+    end
+end
+
+stats= zeros(1,10)
+for i = 1:10
+    stats(i)= sum(spike_count((i-1)*100+1:i*100))
+end
+
+
+
+
+
+fano = var(stats)/mean(stats)
+input_stats= zeros(1,10)
+for i = 1:10
+    input_stats(i)= sum(E_firing((i-1)*100+1:i*100))
+end
+input_fano =  var(input_stats)/mean(input_stats)
+
+
+C =  0.000000001;
+GL = 0.0000001;
+EL = -0.065;
+VR = -0.065;
+VT = -0.050;
+time = 0:1:1000;
+V = zeros(size(time));
+V(1) = VR;
+input = zeros(1, 1000);
+tau = 5;
+NE = 2500;
+NI = 2500
+WE= 0.000000000001
+WI= -0.000000000001
+t= 1:80
+decay = exp(-t / tau)
+kernel = decay/(0.001*sum(decay))
+
+E_firing = zeros(1, 1000);
+for i = 1:NE
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            E_firing(spike) = E_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+E_input = conv(E_firing* WE, kernel, 'same')
+
+I_firing = zeros(1, 1000);
+for j = 1:NI
+    spike = 0;
+    while spike < 1000
+        if spike ~= 0
+            I_firing(spike) = I_firing(spike) + 1;
+        end
+        spike = spike + round(exprnd(10));
+    end
+end
+I_input = conv(I_firing* WI, kernel, 'same')
+input = E_input + I_input
+
+
+
+
+firing_rate =0
+for t = 1:1000
+    dV = 0.001/C * (-GL * (V(t) - EL) + input(t));
+    V(t+1) = V(t) + dV;
+    if V(t+1) >= VT
+        V(t) = 0.030
+        V(t+1) = VR;
+        firing_rate = firing_rate +1
+    end
+end
+
+
+figure;
+plot(time(1:1000), V(1:1000));
+xlabel('time (ms)');
+ylabel('Vm (V)');
